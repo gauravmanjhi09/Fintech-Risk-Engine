@@ -1,0 +1,1 @@
+- Built data loader (20 Nifty stocks + index, 2015 onwards, CSV cache).

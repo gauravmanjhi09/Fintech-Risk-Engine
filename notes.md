@@ -1,3 +1,4 @@
 - Built data loader (20 Nifty stocks + index, 2015 onwards, CSV cache).
 - Explored data: COVID crash (-13.9%), 2024 election day and 2015 China day show up. Vol and zero-return checks OK.
 - Built Portfolio class (value, weights, pnl_history) with 3 unit tests.
+- Historical VaR and Expected Shortfall (95%, 99%) with tests.

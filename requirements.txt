@@ -1,0 +1,12 @@
+numpy
+pandas
+scipy
+yfinance
+matplotlib
+fastapi
+uvicorn
+sqlalchemy
+streamlit
+plotly
+pytest
+python-dotenv

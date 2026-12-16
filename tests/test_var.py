@@ -2,7 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from app.risk.var import historical_var, expected_shortfall
+from app.risk.var import (historical_var, expected_shortfall,
+                          parametric_var, monte_carlo_var)
 
 
 def test_var_on_known_data():
@@ -21,3 +22,18 @@ def test_higher_confidence_means_higher_var():
     rng = np.random.default_rng(1)
     pnl = pd.Series(rng.normal(0, 1000, 5000))
     assert historical_var(pnl, 0.99) > historical_var(pnl, 0.95)
+
+def test_parametric_matches_formula():
+    pnl = pd.Series(np.random.default_rng(2).normal(0, 1000, 20000))
+    # For a normal distribution with mean 0, 99% VaR is about 2.326 * std
+    assert parametric_var(pnl, 0.99) == pytest.approx(2.326 * pnl.std(), rel=0.01)
+
+
+def test_monte_carlo_close_to_parametric_for_normal_data():
+    rng = np.random.default_rng(3)
+    rets = pd.DataFrame(rng.normal(0, 0.01, (3000, 2)), columns=["A", "B"])
+    values = pd.Series({"A": 1_000_000.0, "B": 1_000_000.0})
+    pnl = (rets * values).sum(axis=1)
+    assert monte_carlo_var(rets, values, 0.99) == pytest.approx(
+        parametric_var(pnl, 0.99), rel=0.05
+    )

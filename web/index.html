@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meridian Risk</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <header>
+      <div class="brand">MERIDIAN<span>RISK</span></div>
+      <nav>
+        <a class="on" href="#overview">OVERVIEW</a><a href="#models">MODELS</a
+        ><a href="#backtest">BACKTEST</a><a href="#portfolio">PORTFOLIO</a>
+      </nav>
+      <div
+        class="pill"
+        id="state"
+        title="Crude volatility state. Replaced by the HMM regime detector later."
+      >
+        STATE: ...
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="label">MARKET RISK ENGINE</div>
+        <h2>Risk, seen in<br />three dimensions.</h2>
+        <p>
+          Multiple VaR models, live backtests and market regimes, cross-checked
+          against each other.
+        </p>
+        <a class="cue" href="#overview">SCROLL</a>
+      </section>
+
+      <section id="overview" class="hero">
+        <div class="metric big">
+          <div class="label">PORTFOLIO VALUE</div>
+          <h1 id="value">Rs 0</h1>
+        </div>
+        <div class="metric">
+          <div class="label" id="varLabel">1-DAY VAR</div>
+          <div class="num lime" id="var">Rs 0</div>
+          <div class="sub" id="varPct"></div>
+        </div>
+        <div class="metric">
+          <div class="label">EXPECTED SHORTFALL</div>
+          <div class="num" id="es">Rs 0</div>
+          <div class="sub" id="esPct"></div>
+        </div>
+      </section>
+
+      <section id="models" class="row">
+        <div class="panel">
+          <div class="label" id="spreadLabel">MODEL DISAGREEMENT</div>
+          <div id="bars"></div>
+          <p class="note">
+            When the models disagree, no single number should be trusted
+            blindly.
+          </p>
+        </div>
+        <div class="panel wide" id="backtest">
+          <div class="label">BACKTEST &middot; ACTUAL P&amp;L VS VAR</div>
+          <div id="chart"></div>
+          <div class="stats" id="stats"></div>
+        </div>
+      </section>
+
+      <section id="portfolio" class="row">
+        <div class="panel">
+          <div class="label">ALLOCATION</div>
+          <div id="alloc"></div>
+        </div>
+        <div class="panel wide">
+          <div class="label">BUILD PORTFOLIO</div>
+          <div id="editor"></div>
+          <div class="controls">
+            <select id="addSel" aria-label="Add stock"></select>
+            <button id="addBtn" class="ghost">ADD</button>
+            <select id="confSel" aria-label="Confidence">
+              <option value="0.95">95%</option>
+              <option value="0.99" selected>99%</option>
+            </select>
+            <button id="runBtn">RUN ANALYSIS</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      Meridian Risk &middot; Final year project &middot; Historical simulation
+      on Nifty 50 data from 2015
+    </footer>
+    <script src="/static/app.js"></script>
+    <script type="module" src="/static/scene.js"></script>
+  </body>
+</html>

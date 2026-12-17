@@ -15,3 +15,16 @@
 - Backtested historical and parametric 99% VaR (500-day rolling window, 2449 days).
 - Both had 29 breaches (1.18%), Kupiec p=0.37, neither rejected. Basel last 250d: hist yellow (5), param green (3).
 - Note: Kupiec ignores clustering; consider Christoffersen test.
+
+- Added breach chart (docs/backtest_historical.png). Breaches per year: <paste your result>.
+
+- Breaches per year (hist 99%): 2018:4, 2019:4, 2020:11, 2021-23:0, 2024:4, 2025:1, 2026:5.
+- 11 breaches in 2020 alone = Basel red zone for that year. Kupiec passed overall but hid the crisis clustering.
+- Zero breaches 2021-23: 500d window kept 2020 crash in, so VaR was too conservative (slow to adapt).
+- Motivation for regime detection (#2) and a Christoffersen independence test.
+
+- Built FastAPI app (/health, /portfolio, /risk). Swagger UI works at /docs. 14 tests passing.
+
+- Site live with feature #1: 5 models, model risk badge (MEDIUM, 30/100 at 99%), Kupiec + Christoffersen.
+- Chart shows VaR plateau 2020-22 (500d window holds the crash): slow to adapt, motivates regimes.
+- State pill is a crude vol-ratio (ELEVATED today); replace with HMM. Earlier "calm" inference from GARCH was wrong.

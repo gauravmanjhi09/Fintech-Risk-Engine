@@ -3,7 +3,8 @@ import pandas as pd
 import pytest
 
 from app.risk.var import (historical_var, expected_shortfall,
-                          parametric_var, monte_carlo_var)
+                          parametric_var, monte_carlo_var,
+                          garch_var, t_monte_carlo_var)
 
 
 def test_var_on_known_data():
@@ -37,3 +38,22 @@ def test_monte_carlo_close_to_parametric_for_normal_data():
     assert monte_carlo_var(rets, values, 0.99) == pytest.approx(
         parametric_var(pnl, 0.99), rel=0.05
     )
+
+def test_t_monte_carlo_has_fatter_tail_than_normal():
+    rng = np.random.default_rng(4)
+    rets = pd.DataFrame(rng.normal(0, 0.01, (3000, 2)), columns=["A", "B"])
+    values = pd.Series({"A": 1_000_000.0, "B": 1_000_000.0})
+    assert t_monte_carlo_var(rets, values, 0.99, df=5) > monte_carlo_var(rets, values, 0.99)
+
+
+def test_t_monte_carlo_matches_normal_for_large_df():
+    rng = np.random.default_rng(5)
+    rets = pd.DataFrame(rng.normal(0, 0.01, (3000, 2)), columns=["A", "B"])
+    values = pd.Series({"A": 1_000_000.0, "B": 1_000_000.0})
+    assert t_monte_carlo_var(rets, values, 0.99, df=1000) == pytest.approx(
+        monte_carlo_var(rets, values, 0.99), rel=0.05)
+
+
+def test_garch_var_is_positive():
+    pnl = pd.Series(np.random.default_rng(6).normal(0, 10_000, 1500))
+    assert garch_var(pnl, 1_000_000, 0.99) > 0

@@ -45,7 +45,9 @@ function renderModels(d) {
   const names = {
     historical: "Historical",
     parametric: "Parametric",
-    monte_carlo: "Monte Carlo",
+    monte_carlo: "Monte Carlo (normal)",
+    monte_carlo_t: "Monte Carlo (fat-tailed)",
+    garch: "GARCH-t",
   };
   $("bars").innerHTML = Object.entries(v)
     .map(
@@ -59,8 +61,13 @@ function renderModels(d) {
       .querySelectorAll(".fill[data-w]")
       .forEach((f) => (f.style.width = f.dataset.w + "%")),
   );
+  const m = d.model_risk;
   $("spreadLabel").textContent =
-    `MODEL DISAGREEMENT · SPREAD ${(d.spread * 100).toFixed(1)}%`;
+    `MODEL DISAGREEMENT · SPREAD ${(m.spread * 100).toFixed(1)}%`;
+  $("mrisk").innerHTML =
+    `<div class="mr ${m.level.toLowerCase()}"><span>MODEL RISK</span><b>${m.level}</b>
+    <small>score ${m.score}/100 · furthest from the pack: ${names[m.outlier]}</small></div>`;
+  window.__mrisk = m.level; // makes the 3D surface react
 }
 
 function renderChart(b) {
@@ -105,10 +112,12 @@ function renderChart(b) {
   );
 
   const k = b.kupiec,
+    ch = b.christoffersen,
     zoneCls = b.basel_zone === "green" ? "" : "bad";
   $("stats").innerHTML = `
     <div><span>BREACHES</span><b>${k.breaches} <small style="font-size:14px;color:#A3A3A3">/ ${k.expected} expected</small></b></div>
     <div><span>KUPIEC P-VALUE</span><b class="${k.reject_model ? "bad" : ""}">${k.p_value}</b></div>
+    <div><span>CHRISTOFFERSEN P-VALUE</span><b class="${ch.reject_independence ? "bad" : ""}">${ch.p_value}</b></div>
     <div><span>BASEL ZONE (LAST 250D)</span><b class="${zoneCls}">${b.basel_zone.toUpperCase()} · ${b.last250}</b></div>`;
 }
 
@@ -150,6 +159,7 @@ async function run() {
     renderChart(d.backtest);
     renderAlloc(d.positions);
   } catch (e) {
+    console.error(e);
     alert("Could not run analysis: " + e.message);
   } finally {
     document.querySelector("main").classList.remove("loading");

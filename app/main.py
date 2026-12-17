@@ -62,9 +62,16 @@ from pydantic import BaseModel, Field
 
 from app.data.loader import load_prices, NIFTY_TICKERS
 from app.models.portfolio import Portfolio
-from app.risk.var import (historical_var, parametric_var,
-                          monte_carlo_var, expected_shortfall)
-from app.risk.backtest import rolling_var, count_breaches, kupiec_test, basel_zone
+
+from app.risk.var import (historical_var, parametric_var, monte_carlo_var,
+                          expected_shortfall, garch_var, t_monte_carlo_var)
+from app.risk.backtest import (rolling_var, count_breaches, kupiec_test,
+                               basel_zone, christoffersen_independence)
+from app.risk.model_risk import model_risk_score
+
+# from app.risk.var import (historical_var, parametric_var,
+#                           monte_carlo_var, expected_shortfall)
+# from app.risk.backtest import rolling_var, count_breaches, kupiec_test, basel_zone
 
 app = FastAPI(title="Risk Engine")
 PRICES = load_prices()  # loaded once at startup, from the cache
@@ -133,11 +140,17 @@ def overview(req: PortfolioRequest):
     pf = build_portfolio(req.positions)
     pnl = pf.pnl_history()
     c = req.confidence
+    rets = pf.asset_returns()
 
-    hist = historical_var(pnl, c)
-    param = parametric_var(pnl, c)
-    mc = monte_carlo_var(pf.asset_returns(), pf.position_values, c)
+    var_models = {
+        "historical": historical_var(pnl, c),
+        "parametric": parametric_var(pnl, c),
+        "monte_carlo": monte_carlo_var(rets, pf.position_values, c),
+        "monte_carlo_t": t_monte_carlo_var(rets, pf.position_values, c),
+        "garch": garch_var(pnl, pf.value, c),
+    }
     es = expected_shortfall(pnl, c)
+    mrisk = model_risk_score(var_models)
 
     var_series = rolling_var(pnl, "historical", c, window=500)
     breaches = count_breaches(pnl, var_series)
@@ -147,9 +160,9 @@ def overview(req: PortfolioRequest):
     return {
         "value": pf.value,
         "confidence": c,
-        "var": {"historical": hist, "parametric": param, "monte_carlo": mc},
+        "var": var_models,
         "expected_shortfall": es,
-        "spread": (max(hist, param, mc) - min(hist, param, mc)) / hist,
+        "model_risk": mrisk,
         "state": volatility_state(pnl),
         "positions": pf.summary().reset_index(names="ticker").to_dict("records"),
         "backtest": {
@@ -159,6 +172,7 @@ def overview(req: PortfolioRequest):
             "breach_dates": [d.strftime("%Y-%m-%d") for d in actual.index[breaches.values]],
             "breach_pnl": actual[breaches.values].round(0).tolist(),
             "kupiec": kupiec_test(int(breaches.sum()), len(breaches), c),
+            "christoffersen": christoffersen_independence(breaches),
             "last250": last250,
             "basel_zone": basel_zone(last250),
         },

@@ -20,7 +20,7 @@ const lineMat = new THREE.MeshBasicMaterial({
   color: 0xd4ff3f,
   wireframe: true,
   transparent: true,
-  opacity: 0.3,
+  opacity: 0.2,
 });
 const dotMat = new THREE.PointsMaterial({
   color: 0xf4f4f0,
@@ -66,8 +66,11 @@ function frame() {
   const t = reduce ? 0 : clock.getElapsedTime() * 0.6;
   const mood = MOODS[window.__mood] || MOODS.CALM;
 
-  amp += (mood.amp - amp) * 0.03; // ease towards the current mood
-  lineMat.color.lerp(mood.color, 0.04);
+  const boost = { LOW: 1, MEDIUM: 1.15, HIGH: 1.4 }[window.__mrisk] || 1;
+  amp += (mood.amp * boost - amp) * 0.03;
+
+  //   amp += (mood.amp - amp) * 0.03; // ease towards the current mood
+  //   lineMat.color.lerp(mood.color, 0.04);
 
   for (let i = 0; i < pos.count; i++) {
     pos.setY(i, height(pos.getX(i), pos.getZ(i), t, amp));

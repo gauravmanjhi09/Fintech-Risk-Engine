@@ -9,4 +9,4 @@ sqlalchemy
 streamlit
 plotly
 pytest
-python-dotenv
+python-dotenvarch

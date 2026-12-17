@@ -30,3 +30,7 @@
 - State pill is a crude vol-ratio (ELEVATED today); replace with HMM. Earlier "calm" inference from GARCH was wrong.
 
 - After recalibration (LOW<20%, HIGH>38%): time at LOW/MEDIUM/HIGH = 35% / 40% / 25%. HIGH share is ~25% by construction (cut near the top quartile), so this shows the thresholds are usable, not that they work.
+
+- Breach rate within 5d by disagreement level: LOW 4.0% (n=173), MEDIUM 3.6% (n=193), HIGH 8.9% (n=123). LOW~MEDIUM; only HIGH stands out (~2.3x).
+- Interpretation: threshold alarm, not a graded dial. 25 breaches total, 2020-dominated, in-sample cut. Suggestive only.
+- Feature #1 (model disagreement) DONE: 5 models, risk score, Christoffersen, validation study.

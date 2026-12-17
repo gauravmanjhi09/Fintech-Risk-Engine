@@ -141,16 +141,28 @@ def overview(req: PortfolioRequest):
     pnl = pf.pnl_history()
     c = req.confidence
     rets = pf.asset_returns()
+    values = pf.position_values
 
+    # Headline numbers: full history
     var_models = {
         "historical": historical_var(pnl, c),
         "parametric": parametric_var(pnl, c),
-        "monte_carlo": monte_carlo_var(rets, pf.position_values, c),
-        "monte_carlo_t": t_monte_carlo_var(rets, pf.position_values, c),
+        "monte_carlo": monte_carlo_var(rets, values, c),
+        "monte_carlo_t": t_monte_carlo_var(rets, values, c),
         "garch": garch_var(pnl, pf.value, c),
     }
     es = expected_shortfall(pnl, c)
-    mrisk = model_risk_score(var_models)
+
+    # Model-risk panel: last 500 days, same basis as the validation study
+    r_pnl, r_rets = pnl.iloc[-500:], rets.iloc[-500:]
+    var_recent = {
+        "historical": historical_var(r_pnl, c),
+        "parametric": parametric_var(r_pnl, c),
+        "monte_carlo": monte_carlo_var(r_rets, values, c),
+        "monte_carlo_t": t_monte_carlo_var(r_rets, values, c),
+        "garch": garch_var(r_pnl, pf.value, c),
+    }
+    mrisk = model_risk_score(var_recent)
 
     var_series = rolling_var(pnl, "historical", c, window=500)
     breaches = count_breaches(pnl, var_series)
@@ -161,6 +173,7 @@ def overview(req: PortfolioRequest):
         "value": pf.value,
         "confidence": c,
         "var": var_models,
+        "var_recent": var_recent,
         "expected_shortfall": es,
         "model_risk": mrisk,
         "state": volatility_state(pnl),

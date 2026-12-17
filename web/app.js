@@ -40,7 +40,7 @@ function renderEditor() {
 }
 
 function renderModels(d) {
-  const v = d.var,
+  const v = d.var_recent,
     max = Math.max(...Object.values(v));
   const names = {
     historical: "Historical",
@@ -63,7 +63,7 @@ function renderModels(d) {
   );
   const m = d.model_risk;
   $("spreadLabel").textContent =
-    `MODEL DISAGREEMENT · SPREAD ${(m.spread * 100).toFixed(1)}%`;
+    `MODEL DISAGREEMENT · LAST 500 DAYS · SPREAD ${(m.spread * 100).toFixed(1)}%`;
   $("mrisk").innerHTML =
     `<div class="mr ${m.level.toLowerCase()}"><span>MODEL RISK</span><b>${m.level}</b>
     <small>score ${m.score}/100 · furthest from the pack: ${names[m.outlier]}</small></div>`;

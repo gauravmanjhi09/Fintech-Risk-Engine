@@ -2,7 +2,10 @@
 import numpy as np
 
 # Judgement thresholds on (max - min) / median. To be calibrated in the report.
-LOW, HIGH = 0.10, 0.25
+
+# Calibrated on 500-day rolling windows, 2017-2026 (notebooks/validate_model_risk.py).
+# HIGH is roughly the top quartile of observed spreads. In-sample, so treat as indicative.
+LOW, HIGH = 0.20, 0.38
 
 
 def model_risk_score(var_by_model: dict) -> dict:

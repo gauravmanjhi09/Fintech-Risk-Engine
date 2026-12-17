@@ -28,3 +28,5 @@
 - Site live with feature #1: 5 models, model risk badge (MEDIUM, 30/100 at 99%), Kupiec + Christoffersen.
 - Chart shows VaR plateau 2020-22 (500d window holds the crash): slow to adapt, motivates regimes.
 - State pill is a crude vol-ratio (ELEVATED today); replace with HMM. Earlier "calm" inference from GARCH was wrong.
+
+- After recalibration (LOW<20%, HIGH>38%): time at LOW/MEDIUM/HIGH = 35% / 40% / 25%. HIGH share is ~25% by construction (cut near the top quartile), so this shows the thresholds are usable, not that they work.

@@ -9,4 +9,7 @@ sqlalchemy
 streamlit
 plotly
 pytest
-python-dotenvarch
+python-dotenv
+httpx
+arch
+hmmlearn

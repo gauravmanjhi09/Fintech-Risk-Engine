@@ -159,6 +159,7 @@ async function run() {
     renderChart(d.backtest);
     renderAlloc(d.positions);
     if (window.runAttribution) window.runAttribution();
+    if (window.runVarWalk) window.runVarWalk();
   } catch (e) {
     console.error(e);
     alert("Could not run analysis: " + e.message);

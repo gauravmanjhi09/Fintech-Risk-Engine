@@ -53,3 +53,9 @@
 - What-if +500 HINDUNILVR: VaR +7.3% (+Rs 16.3k); standalone Rs 37.3k, so diversification benefit Rs 21.0k. Diversifier adds less risk than alone; it does not reduce it.
 - What-if -1000 SBIN: VaR -16.4% (sold 13.6% of value).
 - Caveats: component VaR parametric (ignores mean, so total 2.13L vs headline 2.08L); 99% ES share rests on ~30 tail days.
+
+## Dec 18
+
+- VaR walk (feature): parametric VaR (z\*sqrt(v'Cv)), 250d covariance. Change split into trades, price moves, volatility, correlation. Market causes use Shapley averaging over 6 orderings (order-independent); effects sum exactly to the change (tested).
+- Limits: parametric not historical; trades need prev_positions via API (site has no position history); 250d window moves slowly.
+- API: /api/varwalk. UI: web/varwalk.js. 38 tests passing.

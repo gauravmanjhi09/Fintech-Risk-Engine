@@ -76,6 +76,8 @@ from functools import lru_cache
 
 from app.risk.regime import fit_hmm, filter_regimes, REGIMES
 
+from app.risk.varwalk import var_walk
+
 app = FastAPI(title="Risk Engine")
 PRICES = load_prices()  # loaded once at startup, from the cache
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
@@ -241,5 +243,17 @@ def attribution(req: PortfolioRequest):
 def whatif(req: WhatIfRequest):
     try:
         return what_if_trade(req.positions, req.ticker, req.shares, PRICES, req.confidence)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+class WalkRequest(PortfolioRequest):
+    days_back: int = Field(1, ge=1, le=252)
+    end: str | None = None
+
+
+@app.post("/api/varwalk")
+def varwalk(req: WalkRequest):
+    try:
+        return var_walk(PRICES, req.positions, req.confidence, req.days_back, end=req.end)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))

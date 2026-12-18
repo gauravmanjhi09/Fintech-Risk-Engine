@@ -59,3 +59,21 @@ def test_attribution_and_whatif():
     assert w.status_code == 200 and "delta_var" in w.json()
     bad = client.post("/api/whatif", json={"positions": POS, "ticker": "TCS.NS", "shares": -5000})
     assert bad.status_code == 422
+
+def test_attribution_and_whatif():
+    r = client.post("/api/attribution", json={"positions": POS, "confidence": 0.99})
+    assert r.status_code == 200
+    assert abs(sum(x["var_share_pct"] for x in r.json()["rows"]) - 100) < 1e-6
+    w = client.post("/api/whatif", json={"positions": POS, "ticker": "INFY.NS", "shares": 100})
+    assert w.status_code == 200 and "delta_var" in w.json()
+    bad = client.post("/api/whatif", json={"positions": POS, "ticker": "TCS.NS", "shares": -5000})
+    assert bad.status_code == 422
+
+
+def test_varwalk_effects_add_up():
+    r = client.post("/api/varwalk", json={"positions": POS, "confidence": 0.99, "days_back": 5})
+    assert r.status_code == 200
+    d = r.json()
+    assert abs(sum(d["effects"].values()) - d["delta"]) < 1e-6
+    bad = client.post("/api/varwalk", json={"positions": POS, "end": "not-a-date"})
+    assert bad.status_code == 422

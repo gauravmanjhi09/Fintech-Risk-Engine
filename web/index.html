@@ -28,6 +28,7 @@
         <a class="on" href="#overview">OVERVIEW</a><a href="#models">MODELS</a
         ><a href="#backtest">BACKTEST</a><a href="#portfolio">PORTFOLIO</a>
         <a href="#attribution">ATTRIBUTION</a>
+        <a href="#varwalk">VAR WALK</a>
       </nav>
       <div
         class="pill"
@@ -111,6 +112,30 @@
         </div>
       </section>
 
+      <section id="varwalk" class="row">
+        <div class="panel wide">
+          <div class="label" id="vwLabel">VAR WALK</div>
+          <div class="attr-top" id="vwTop"></div>
+          <div id="vwChart"></div>
+          <p class="note">
+            Pink bars raised the VaR, lime bars lowered it. The vertical axis is
+            zoomed, so the changes are visible.
+          </p>
+        </div>
+        <div class="panel">
+          <div class="label">COMPARE WITH</div>
+          <div class="controls col">
+            <select id="vwDays" aria-label="Compare with">
+              <option value="1" selected>Yesterday</option>
+              <option value="5">1 week ago</option>
+              <option value="21">1 month ago</option>
+              <option value="63">3 months ago</option>
+            </select>
+          </div>
+          <div class="wi-out" id="vwList"></div>
+        </div>
+      </section>
+
       <section id="portfolio" class="row">
         <div class="panel">
           <div class="label">ALLOCATION</div>
@@ -139,5 +164,6 @@
     <script src="/static/app.js"></script>
     <script src="/static/attribution.js"></script>
     <script type="module" src="/static/scene.js"></script>
+    <script src="/static/varwalk.js"></script>
   </body>
 </html>

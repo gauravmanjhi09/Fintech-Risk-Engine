@@ -42,3 +42,9 @@
 - v1 flaw: conditioned on days IN today's regime instead of days FOLLOWING it, so shocks out of calm were never in the calm sample. Also caused test failure (VaR <= 0 on small biased samples). v2 fixes it, min_obs raised to 100.
 
 - docs/regimes.png checked: March 2020 = pink block, 2017 = lime, 2020-21 rebound = coral, today = CALM (matches site pill). Fitted on full sample (descriptive); predictive claim rests on the walk-forward breach table.
+
+## Dec 18
+
+- Feature #4 risk attribution: component VaR (parametric, Euler decomposition; sums exactly to total), component ES (historical, tail days; sums exactly), what-if trade (before/after VaR+ES, standalone VaR, diversification benefit).
+- Caveats: component VaR assumes normal returns; component ES at 99% rests on ~30 tail days (noisy).
+- API: /api/attribution, /api/whatif. UI: web/attribution.js. 31 tests passing.

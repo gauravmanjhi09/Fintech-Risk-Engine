@@ -27,6 +27,7 @@
       <nav>
         <a class="on" href="#overview">OVERVIEW</a><a href="#models">MODELS</a
         ><a href="#backtest">BACKTEST</a><a href="#portfolio">PORTFOLIO</a>
+        <a href="#attribution">ATTRIBUTION</a>
       </nav>
       <div
         class="pill"
@@ -81,6 +82,34 @@
           <div class="stats" id="stats"></div>
         </div>
       </section>
+      <section id="attribution" class="row">
+        <div class="panel wide">
+          <div class="label" id="attrLabel">RISK ATTRIBUTION</div>
+          <div class="attr-top" id="attrTop"></div>
+          <div id="attrBars"></div>
+          <p class="note">
+            Grey bar: share of your money. Coloured bar: share of the risk. Pink
+            means the stock carries clearly more risk than its weight suggests.
+          </p>
+        </div>
+        <div class="panel">
+          <div class="label">WHAT IF I TRADE?</div>
+          <div class="controls col">
+            <select id="wiTicker" aria-label="Stock"></select>
+            <input
+              id="wiShares"
+              type="number"
+              step="100"
+              value="500"
+              aria-label="Shares (negative to sell)"
+            />
+            <button id="wiBtn">TEST TRADE</button>
+          </div>
+          <div class="wi-out" id="wiOut">
+            Enter a quantity (negative to sell) and test its effect on VaR.
+          </div>
+        </div>
+      </section>
 
       <section id="portfolio" class="row">
         <div class="panel">
@@ -108,6 +137,7 @@
     </footer>
 
     <script src="/static/app.js"></script>
+    <script src="/static/attribution.js"></script>
     <script type="module" src="/static/scene.js"></script>
   </body>
 </html>

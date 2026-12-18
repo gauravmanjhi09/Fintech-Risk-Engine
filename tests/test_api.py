@@ -50,3 +50,12 @@ def test_overview_has_backtest_and_state():
     body = r.json()
     assert body["state"]["label"] in {"CALM", "STRESSED", "CRISIS"}
     assert len(body["backtest"]["dates"]) == len(body["backtest"]["pnl"])
+
+def test_attribution_and_whatif():
+    r = client.post("/api/attribution", json={"positions": POS, "confidence": 0.99})
+    assert r.status_code == 200
+    assert abs(sum(x["var_share_pct"] for x in r.json()["rows"]) - 100) < 1e-6
+    w = client.post("/api/whatif", json={"positions": POS, "ticker": "INFY.NS", "shares": 100})
+    assert w.status_code == 200 and "delta_var" in w.json()
+    bad = client.post("/api/whatif", json={"positions": POS, "ticker": "TCS.NS", "shares": -5000})
+    assert bad.status_code == 422

@@ -69,6 +69,9 @@ from app.risk.backtest import (rolling_var, count_breaches, kupiec_test,
                                basel_zone, christoffersen_independence)
 from app.risk.model_risk import model_risk_score
 
+from app.risk.attribution import (component_var_parametric,
+                                  component_es_historical, what_if_trade)
+
 from functools import lru_cache
 
 from app.risk.regime import fit_hmm, filter_regimes, REGIMES
@@ -208,3 +211,35 @@ app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
 @app.get("/", include_in_schema=False)
 def home():
     return FileResponse(WEB_DIR / "index.html")
+
+class WhatIfRequest(PortfolioRequest):
+    ticker: str
+    shares: float
+
+
+@app.post("/api/attribution")
+def attribution(req: PortfolioRequest):
+    pf = build_portfolio(req.positions)
+    c = req.confidence
+    rets, values = pf.asset_returns(), pf.position_values
+    cv, total_var = component_var_parametric(rets, values, c)
+    ce, total_es = component_es_historical(rets, values, c)
+    rows = [{
+        "ticker": t,
+        "weight_pct": float(values[t] / values.sum() * 100),
+        "var_share_pct": float(cv[t] / cv.sum() * 100),
+        "es_share_pct": float(ce[t] / ce.sum() * 100),
+        "component_var": float(cv[t]),
+        "component_es": float(ce[t]),
+    } for t in values.index]
+    rows.sort(key=lambda r: r["var_share_pct"], reverse=True)
+    return {"confidence": c, "total_var_parametric": total_var,
+            "total_es_historical": total_es, "rows": rows}
+
+
+@app.post("/api/whatif")
+def whatif(req: WhatIfRequest):
+    try:
+        return what_if_trade(req.positions, req.ticker, req.shares, PRICES, req.confidence)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))

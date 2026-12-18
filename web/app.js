@@ -152,7 +152,7 @@ async function run() {
     $("varPct").textContent = pct(d.var.historical, d.value);
     $("esPct").textContent = pct(d.expected_shortfall, d.value);
     const s = $("state");
-    s.textContent = `STATE: ${d.state.label}`;
+    s.textContent = `REGIME: ${d.state.label}`;
     s.className = "pill " + d.state.label.toLowerCase();
     window.__mood = d.state.label; // drives the 3D scene colour and height
     renderModels(d);

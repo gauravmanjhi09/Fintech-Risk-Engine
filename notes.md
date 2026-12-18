@@ -40,3 +40,5 @@
 - HMM (3 states, Nifty returns): CALM 58% (9% vol), STRESSED 41% (18%), CRISIS 1.6% (71%). March 2020 = 16 CRISIS + 5 STRESSED days of 21. Regimes look right. "STRESSED" is closer to "normal/active": consider renaming.
 - Walk-forward race (99%, 2199 days): hist500 29 breaches (Christoffersen p=0.006), expanding 23 (passes both tests), regime-aware v1 50 (Kupiec rejected). All three had 10+ breaches in 2020.
 - v1 flaw: conditioned on days IN today's regime instead of days FOLLOWING it, so shocks out of calm were never in the calm sample. Also caused test failure (VaR <= 0 on small biased samples). v2 fixes it, min_obs raised to 100.
+
+- docs/regimes.png checked: March 2020 = pink block, 2017 = lime, 2020-21 rebound = coral, today = CALM (matches site pill). Fitted on full sample (descriptive); predictive claim rests on the walk-forward breach table.

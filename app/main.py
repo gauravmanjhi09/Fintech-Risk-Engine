@@ -69,9 +69,9 @@ from app.risk.backtest import (rolling_var, count_breaches, kupiec_test,
                                basel_zone, christoffersen_independence)
 from app.risk.model_risk import model_risk_score
 
-# from app.risk.var import (historical_var, parametric_var,
-#                           monte_carlo_var, expected_shortfall)
-# from app.risk.backtest import rolling_var, count_breaches, kupiec_test, basel_zone
+from functools import lru_cache
+
+from app.risk.regime import fit_hmm, filter_regimes, REGIMES
 
 app = FastAPI(title="Risk Engine")
 PRICES = load_prices()  # loaded once at startup, from the cache
@@ -90,15 +90,25 @@ def build_portfolio(positions: dict) -> Portfolio:
         raise HTTPException(status_code=422, detail=str(e))
 
 
-def volatility_state(pnl):
-    """Crude placeholder until the HMM regime detector (Week 6):
-    compares the last 20 days' volatility with the long-run level."""
-    ratio = float(pnl.iloc[-20:].std() / pnl.std())
-    if ratio < 1.0:
-        return {"label": "CALM", "ratio": round(ratio, 2)}
-    if ratio < 1.5:
-        return {"label": "ELEVATED", "ratio": round(ratio, 2)}
-    return {"label": "STRESSED", "ratio": round(ratio, 2)}
+@lru_cache(maxsize=1)
+def regime_state():
+    """Fit the HMM once on Nifty returns and cache it. Labels come from the
+    forward filter, so each day's regime uses only data up to that day."""
+    nifty = PRICES["^NSEI"].pct_change().dropna()
+    r = nifty.values * 100
+    probs = filter_regimes(fit_hmm(r), r)
+    return nifty.index, r, probs, probs.argmax(axis=1)
+
+
+regime_state()  # warm the cache at startup (takes a few seconds)
+
+
+def volatility_state(pnl=None):
+    """Current market regime from the HMM (CALM / STRESSED / CRISIS)."""
+    idx, _, probs, labels = regime_state()
+    return {"label": REGIMES[int(labels[-1])],
+            "confidence": round(float(probs[-1].max()), 2),
+            "as_of": idx[-1].strftime("%Y-%m-%d")}
 
 
 @app.get("/health")

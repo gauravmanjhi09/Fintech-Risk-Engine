@@ -53,3 +53,11 @@ print(pd.DataFrame(rows).to_string(index=False))
 
 print("\nRegime used for the VaR forecast, share of backtest days:")
 print(res["regime_label"].value_counts(normalize=True).round(3))
+
+print("\nBreach rate next day, by regime at yesterday's close:")
+for col, name in [("expanding", "Historical expanding"), ("rolling_500", "Historical 500d")]:
+    b = count_breaches(pnl, res[col])
+    tab = pd.DataFrame({"breach": b, "regime": res["regime_label"]})
+    tab = tab.groupby("regime")["breach"].agg(["mean", "sum", "count"]).reindex(REGIMES)
+    print(f"\n{name}:")
+    print(tab.round(3))

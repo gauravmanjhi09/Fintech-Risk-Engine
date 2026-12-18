@@ -88,11 +88,11 @@ nav a.on {
   padding: 7px 14px;
   border-radius: 2px;
 }
-.pill.elevated {
+.pill.stressed {
   color: var(--coral);
   border-color: var(--coral);
 }
-.pill.stressed {
+.pill.crisis {
   color: var(--pink);
   border-color: var(--pink);
 }

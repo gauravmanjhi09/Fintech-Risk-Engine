@@ -48,5 +48,5 @@ def test_overview_has_backtest_and_state():
     r = client.post("/api/overview", json={"positions": POS, "confidence": 0.99})
     assert r.status_code == 200
     body = r.json()
-    assert body["state"]["label"] in {"CALM", "ELEVATED", "STRESSED"}
+    assert body["state"]["label"] in {"CALM", "STRESSED", "CRISIS"}
     assert len(body["backtest"]["dates"]) == len(body["backtest"]["pnl"])

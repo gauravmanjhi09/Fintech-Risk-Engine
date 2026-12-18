@@ -48,3 +48,8 @@
 - Feature #4 risk attribution: component VaR (parametric, Euler decomposition; sums exactly to total), component ES (historical, tail days; sums exactly), what-if trade (before/after VaR+ES, standalone VaR, diversification benefit).
 - Caveats: component VaR assumes normal returns; component ES at 99% rests on ~30 tail days (noisy).
 - API: /api/attribution, /api/whatif. UI: web/attribution.js. 31 tests passing.
+
+- Attribution (99%): SBIN weight 27.3% -> VaR share 39.2% (ES share 35.0%); ITC 11.0% -> 7.5%. Top-2 (SBIN+RELIANCE) = 54% of risk. Driver is SBIN's high vol (32%), not bank clustering (HDFC below its weight).
+- What-if +500 HINDUNILVR: VaR +7.3% (+Rs 16.3k); standalone Rs 37.3k, so diversification benefit Rs 21.0k. Diversifier adds less risk than alone; it does not reduce it.
+- What-if -1000 SBIN: VaR -16.4% (sold 13.6% of value).
+- Caveats: component VaR parametric (ignores mean, so total 2.13L vs headline 2.08L); 99% ES share rests on ~30 tail days.

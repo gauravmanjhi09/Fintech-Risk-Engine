@@ -541,3 +541,67 @@ footer {
 .vw-row:last-child {
   border-bottom: 0;
 }
+
+.rp-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 6px 0 16px;
+}
+.rp-controls input[type="range"] {
+  flex: 1;
+  min-width: 160px;
+  accent-color: #d4ff3f;
+}
+.rp-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 18px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+.rp-strip span {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.rp-strip b {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 24px;
+  font-weight: 500;
+}
+.rp-strip small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 2px;
+}
+.c-calm {
+  color: var(--lime);
+}
+.c-stressed {
+  color: var(--coral);
+}
+.c-crisis {
+  color: var(--pink);
+}
+.rp-log {
+  max-height: 300px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.rp-ev {
+  padding: 7px 0;
+  border-bottom: 1px solid #222;
+}
+.rp-ev i {
+  font-style: normal;
+  color: var(--muted);
+  margin-right: 8px;
+}

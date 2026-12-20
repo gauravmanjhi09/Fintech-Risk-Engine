@@ -77,3 +77,9 @@ def test_varwalk_effects_add_up():
     assert abs(sum(d["effects"].values()) - d["delta"]) < 1e-6
     bad = client.post("/api/varwalk", json={"positions": POS, "end": "not-a-date"})
     assert bad.status_code == 422
+
+def test_replay_scenarios_and_errors():
+    r = client.get("/api/replay/scenarios")
+    assert r.status_code == 200 and len(r.json()["scenarios"]) >= 2
+    bad = client.post("/api/replay", json={"positions": POS, "scenario": "nope"})
+    assert bad.status_code == 422

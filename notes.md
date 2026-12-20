@@ -64,3 +64,10 @@
 - COVID walk (6 Mar -> 23 Mar 2020, 99%): VaR 78.2k -> 95.7k (+22%). Price moves -28.6k (positions shrank; mechanical), volatility +23.0k, correlation +23.0k. Correlation spike matched volatility: diversification failed in the crash.
 - Sold-SBIN walk: trades effect -9.5k (-11%). Latest 1 month: +15.6k (+8.5%).
 - Limits: Shapley split is a modelling choice; 250d window holds only ~12 crash days on 23 Mar 2020, so VaR still lags (plausible, not measured).
+
+## Dec 20
+
+- Historical replay (app/risk/replay.py): day-by-day re-run of regime (HMM fitted on pre-window data only), 5 VaR models, model risk level, VaR walk, realized P&L, breach flags (loss vs previous day's VaR) and a desk limit (1.25x opening VaR). Scenarios: COVID 2020, demonetisation 2016-17, election day 2024.
+- No-look-ahead test: changing future prices leaves earlier frames identical.
+- Assumptions to state: today's share counts held constant; HMM not refitted in window; limit illustrative; hypothetical, one portfolio, one episode.
+- API: /api/replay, /api/replay/scenarios. UI: web/replay.js. 44 tests.

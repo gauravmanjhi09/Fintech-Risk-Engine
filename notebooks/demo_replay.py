@@ -23,6 +23,7 @@ for key, sc in SCENARIOS.items():
     print(f"  desk limit            Rs {res['limit']:,.0f}")
     print(f"  worst day             {s['worst_day']['date']}  P&L Rs {s['worst_day']['pnl']:,.0f}")
     print(f"  first CRISIS regime   {rel(s['first_crisis'])}")
+    print(f"  first 1-day CRISIS    {rel(s['first_crisis_raw'])}")
     print(f"  first HIGH disagree.  {rel(s['first_high_disagreement'])}")
     print(f"  first limit breach    {rel(s['first_limit_breach'])}")
     print(f"  VaR breaches          {s['breaches']}   limit-breach days {s['limit_breach_days']}   crisis days {s['crisis_days']}")

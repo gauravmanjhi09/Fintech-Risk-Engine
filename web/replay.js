@@ -40,8 +40,8 @@ function rpRender(k) {
 
   $("rpStrip").innerHTML = `
     <div><span>DATE</span><b>${f.date}</b><small>day ${k + 1} of ${RP.days}</small></div>
-    <div><span>REGIME</span><b class="${REG_CLS[f.regime]}">${f.regime}</b>
-      <small>crisis probability ${(f.regime_probs.CRISIS * 100).toFixed(0)}%</small></div>
+    <div><span>REGIME (CONFIRMED)</span><b class="${REG_CLS[f.regime_confirmed]}">${f.regime_confirmed}</b>
+      <small>today's raw label ${f.regime} &middot; crisis prob. ${(f.regime_probs.CRISIS * 100).toFixed(0)}%</small></div>
     <div><span>1-DAY VAR (HIST.)</span><b class="${over ? "c-crisis" : ""}">${money(f.var.historical)}</b>
       <small>desk limit ${money(RP.limit)}${over ? " &middot; ABOVE LIMIT" : ""}</small></div>
     <div><span>MODEL RISK</span><b class="${LEVEL_CLS[f.level]}">${f.level}</b>
@@ -109,7 +109,7 @@ function rpRender(k) {
         .join("")
     : `<div class="rp-ev"><i>Nothing has happened yet.</i></div>`;
 
-  window.__mood = f.regime; // the 3D scene follows the replay
+  window.__mood = f.regime_confirmed; // the 3D scene follows the replay
   window.__mrisk = f.level;
 }
 
@@ -152,7 +152,8 @@ async function rpLoad() {
     const s = RP.summary;
     $("rpSummary").innerHTML = `
       <b>Worst day</b> ${s.worst_day.date}: ${money(s.worst_day.pnl)}<br>
-      <b>First CRISIS regime</b> ${rpOffset(s.first_crisis)}<br>
+      <b>CRISIS confirmed (3 days in a row)</b> ${rpOffset(s.first_crisis)}<br>
+      <b>First one-day CRISIS label</b> ${rpOffset(s.first_crisis_raw)}<br>
       <b>First HIGH disagreement</b> ${rpOffset(s.first_high_disagreement)}<br>
       <b>First limit breach</b> ${rpOffset(s.first_limit_breach)}<br>
       <b>VaR breaches</b> ${s.breaches} &middot; <b>days over limit</b> ${s.limit_breach_days}`;

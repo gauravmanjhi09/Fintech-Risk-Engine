@@ -72,3 +72,12 @@ def test_bad_inputs_raise():
         run_replay(p, POS, str(p.index[100].date()), str(p.index[110].date()))
     with pytest.raises(ValueError):          # window is after the data ends
         run_replay(p, POS, "2030-01-01", "2030-02-01")
+
+def test_confirmed_regime_needs_three_days_in_a_row():
+    f = go(make_prices())["frames"]
+    for k in range(2, len(f)):
+        last3 = {x["regime"] for x in f[k - 2:k + 1]}
+        if len(last3) == 1:
+            assert f[k]["regime_confirmed"] == f[k]["regime"]
+        if f[k]["regime_confirmed"] != f[k - 1]["regime_confirmed"]:
+            assert len(last3) == 1

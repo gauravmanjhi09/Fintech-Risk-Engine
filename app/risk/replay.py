@@ -91,12 +91,21 @@ def run_replay(prices: pd.DataFrame, positions: dict, start: str, end: str,
     for f in frames:
         f["limit_breached"] = bool(f["var"]["historical"] > limit)
 
+            # Confirmed regime: 3 identical labels in a row, using only past days (no look-ahead)
+    confirmed = frames[0]["regime"]
+    for k, f in enumerate(frames):
+        last = [x["regime"] for x in frames[max(0, k - 2):k + 1]]
+        if len(last) == 3 and len(set(last)) == 1:
+            confirmed = last[0]
+        f["regime_confirmed"] = confirmed
+
     events = []
     for k in range(1, len(frames)):
         f, g = frames[k], frames[k - 1]
         base = {"i": k, "date": f["date"]}
-        if f["regime"] != g["regime"]:
-            events.append({**base, "kind": "regime", "from": g["regime"], "to": f["regime"]})
+        if f["regime_confirmed"] != g["regime_confirmed"]:
+            events.append({**base, "kind": "regime",
+                           "from": g["regime_confirmed"], "to": f["regime_confirmed"]})
         if f["level"] == "HIGH" and g["level"] != "HIGH":
             events.append({**base, "kind": "disagreement"})
         if f["breach"]:
@@ -107,6 +116,14 @@ def run_replay(prices: pd.DataFrame, positions: dict, start: str, end: str,
 
     worst = min(range(len(frames)), key=lambda k: frames[k]["pnl"])
 
+        # Confirmed regime: 3 identical labels in a row, using only past days (no look-ahead)
+    confirmed = frames[0]["regime"]
+    for k, f in enumerate(frames):
+        last = [x["regime"] for x in frames[max(0, k - 2):k + 1]]
+        if len(last) == 3 and len(set(last)) == 1:
+            confirmed = last[0]
+        f["regime_confirmed"] = confirmed
+
     def mark(pred):
         for k, f in enumerate(frames):
             if pred(f):
@@ -115,7 +132,8 @@ def run_replay(prices: pd.DataFrame, positions: dict, start: str, end: str,
 
     summary = {
         "worst_day": {"i": worst, "date": frames[worst]["date"], "pnl": frames[worst]["pnl"]},
-        "first_crisis": mark(lambda f: f["regime"] == "CRISIS"),
+        "first_crisis": mark(lambda f: f["regime_confirmed"] == "CRISIS"),
+        "first_crisis_raw": mark(lambda f: f["regime"] == "CRISIS"),
         "first_high_disagreement": mark(lambda f: f["level"] == "HIGH"),
         "first_limit_breach": mark(lambda f: f["limit_breached"]),
         "breaches": sum(f["breach"] for f in frames),

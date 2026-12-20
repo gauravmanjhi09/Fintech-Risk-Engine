@@ -71,3 +71,12 @@
 - No-look-ahead test: changing future prices leaves earlier frames identical.
 - Assumptions to state: today's share counts held constant; HMM not refitted in window; limit illustrative; hypothetical, one portfolio, one episode.
 - API: /api/replay, /api/replay/scenarios. UI: web/replay.js. 44 tests.
+
+## Dec 20
+
+- Replay (99%, constant share counts, HMM fitted pre-window, desk limit 1.25x opening VaR):
+  COVID: worst day 23 Mar (-3.36L); regime CRISIS + HIGH disagreement first fired 28 Feb (15 trading days before) but on the same day as the first big breach (1.58L vs 0.74L forecast); 10 breaches, worst ~4x forecast (12 Mar); desk limit first breached 24 Mar, 1 day AFTER the worst day.
+  Demonetisation: 0 breaches, 0 limit breaches, 31 CRISIS days with near-daily flips = false alarms.
+  Election 2024: regime flip, HIGH disagreement and breach all on the shock day (no advance warning); 3 Jun STRESSED label likely the exit-poll rally (volatility, not direction).
+- Caveats: model-risk thresholds calibrated on a sample including these windows (in-sample); HMM is out-of-sample; P&L scale differs from the Day 1 demo because share counts are held constant.
+- Added "confirmed regime" (3 identical labels in a row, past data only) for the summary, log and 3D mood; raw label still shown. Rule chosen after seeing the flicker, not tuned.

@@ -1,7 +1,7 @@
 // Uses `money` and `postJSON` from attribution.js, which loads before this file.
 const VW_NAMES = {
   trades: "New trades",
-  price_moves: "Price moves",
+  price_moves: "Price moves (position size)",
   volatility: "Volatility",
   correlation: "Correlation",
 };

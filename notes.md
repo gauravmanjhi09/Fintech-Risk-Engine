@@ -59,3 +59,8 @@
 - VaR walk (feature): parametric VaR (z\*sqrt(v'Cv)), 250d covariance. Change split into trades, price moves, volatility, correlation. Market causes use Shapley averaging over 6 orderings (order-independent); effects sum exactly to the change (tested).
 - Limits: parametric not historical; trades need prev_positions via API (site has no position history); 250d window moves slowly.
 - API: /api/varwalk. UI: web/varwalk.js. 38 tests passing.
+
+- VaR walk verified (38 tests). Effects sum to the change on every walk.
+- COVID walk (6 Mar -> 23 Mar 2020, 99%): VaR 78.2k -> 95.7k (+22%). Price moves -28.6k (positions shrank; mechanical), volatility +23.0k, correlation +23.0k. Correlation spike matched volatility: diversification failed in the crash.
+- Sold-SBIN walk: trades effect -9.5k (-11%). Latest 1 month: +15.6k (+8.5%).
+- Limits: Shapley split is a modelling choice; 250d window holds only ~12 crash days on 23 Mar 2020, so VaR still lags (plausible, not measured).
